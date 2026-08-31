@@ -28,6 +28,11 @@ Thumbs.db
 # Testing
 coverage/
 
+# AI tools
+.agents/
+.claude/
+.windsurf/
+
 # Prisma
 packages/backend/prisma/migrations/dev.db*
 
