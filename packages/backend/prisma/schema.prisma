@@ -1,0 +1,78 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+model User {
+  id        String   @id @default(uuid())
+  username  String   @unique
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  habits           Habit[]
+  userAchievements UserAchievement[]
+}
+
+
+model Habit {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  title       String
+  description String?
+  color       String   @default("#6366f1")
+  icon        String?
+  frequency   Frequency
+  targetCount Int      @default(1)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  entries HabitEntry[]
+}
+
+enum Frequency {
+  daily
+  weekly
+  monthly
+  annual
+}
+
+model HabitEntry {
+  id          String   @id @default(uuid())
+  habitId     String
+  habit       Habit     @relation(fields: [habitId], references: [id])
+  date        DateTime 
+  createdAt   DateTime @default(now())
+
+  @@unique([habitId, date])
+}
+
+model Achievement {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  icon        String
+  condition   String
+  createdAt   DateTime @default(now())
+
+  userAchievements UserAchievement[]
+}
+
+model UserAchievement {
+  id            String      @id @default(uuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id])
+  achievementId String
+  achievement   Achievement @relation(fields: [achievementId], references: [id])
+  earnedAt      DateTime    @default(now())
+  
+  @@unique([userId, achievementId])
+}
